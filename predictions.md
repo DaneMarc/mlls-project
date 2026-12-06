@@ -32,10 +32,17 @@
 ---
 
 
-## Project B — Active Tuberculosis (GSE37250)
+## Project B — Active Tuberculosis (TB) (GSE37250)
 
 ### Initial expectations about metadata (02/12/26)
-* **Prediction:** The presence of active tubercolosis will be skewed towards certain conditions (HIV status) and location.
+* **Prediction:** The presence of active TB will be skewed towards certain conditions (HIV status) and location.
 * **Reason:** The brief states that "HIV status and country both change the blood transcriptome" and recommends us to try a metadata-only model first as baseline
+* **Outcome:** The presence of active TB is spread out completely evenly between HIV positive and negative cases in Malawi (41 negative and 41 positive) and almost evenly in South Africa (37 negative and 38 positive). Though, there is a higher portion of active TB in Malawi for both HIV positive and negative samples (42.7% of negative and 43.6% of positive) compared to South Africa (32.5% of negative and 30.4% of positive). There are also less samples in total for Malawi (190) compare to South Africa (239).
+
+
+### Prediction about what dominates variance (06/12/26)
+* **Prediction:** I think country will explain a larger share of expression variance than disease and HIV status.
+* **Reason:** Similar to project A, I think the biological differences between people from different countries is bigger and will superseded that from disease or HIV status and thus affect expression more.
+
 
 ---
