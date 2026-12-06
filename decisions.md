@@ -26,3 +26,16 @@ In Table A2.1 the disparity in the Ridge regressor errors (grouped RMSE 10.94 vs
 
 ### 6. Preprocessing & feature selection strictly inside CV Pipeline:
 Table A2.3 and Figure A2.3 show that selecting genes outside CV inflates RMSE by up to 0.61 weeks / 8.23% at k = 25
+
+
+---
+
+## Project B — Active Tuberculosis (TB) (GSE37250)
+
+
+### 1. $\log_2$ transforming probe intensities with floor at 1.0:
+Raw Illumina intensities span `[-72.6, 57967.3]` with 29.1% negative/zero values most likely from background subtraction. Flooring at `1.0` before $\log_2$ allows us to log transform the expression values and compress the right skew without introducing `NaN`s.
+
+
+### 2. Running PCA on unscaled $\log_2$ expression values:
+Because all probes already share common $\log_2$ intensity units and almost a third of the values are low-variance background noise, dividing every probe by its standard deviation (using StandardScaler) would amplify thousands of unexpressed noisy probes to the same weight as genuinely expressed immune genes. Thus, it seems best to run PCA directly on unscaled $\log_2$ expression values.

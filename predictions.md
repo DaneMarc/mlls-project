@@ -43,6 +43,7 @@
 ### Prediction about what dominates variance (06/12/26)
 * **Prediction:** I think country will explain a larger share of expression variance than disease and HIV status.
 * **Reason:** Similar to project A, I think the biological differences between people from different countries is bigger and will superseded that from disease or HIV status and thus affect expression more.
+* **Outcome:** When coloured by disease, HIV status, and country the PCA plot does not show any clear clusters or separation by disease or HIV status, but there is a distinguishable cluster formed by samples from South Africa. This is also supported by the loadings as country explains 0.165 of variance of PC2 which is much higher than any variance explained by any variable in both PC1 and PC2.
 
 
 ---
