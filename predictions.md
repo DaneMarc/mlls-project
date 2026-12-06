@@ -7,11 +7,18 @@
 ### Initial expectations about metadata (02/12/26)
 * **Prediction:** On average, each woman would have around 5 samples. Maybe even closer to 4 samples per woman if there are a substantial number of spontaneous preterm births and early preeclampsia pregnancies as there is less time for them to visit.
 * **Reason:** 735 samples / 149 women = ~4.9 samples/woman
-* **Outcome:** woman_id is only present in the train set metadata so the samples in the test set cannot be attributed to a woman. In the train set however, there are 367 samples and 78 women which means around 4.7 samples per woman. This aligns closely with my prediction. Outside of the control group there are three other pregnancy groups with complications that do lead to earlier visits and thus samples with lower gestational age. These three conditions made up slightly more than half of the total train samples.
+* **Outcome:** `woman_id` is only present in the train set metadata so the samples in the test set cannot be attributed to a woman. In the train set however, there are 367 samples and 78 women which means around 4.7 samples per woman. This aligns closely with my prediction. Outside of the control group there are three other pregnancy groups with complications that do lead to earlier visits and thus samples with lower gestational age. These three conditions made up slightly more than half of the total train samples.
 
 ### Prediction about gene expression variance by woman vs gestational age (06/12/26)
 * **Prediction:** I think the woman a sample came from will explain a larger share of expression variance than gestational age.
 * **Reason:** My reasoning is two-fold. I think the biological differences between women is larger than that of gestational age and will thus affect expression more. Also, each woman belongs to one (I would assume technical) batch and thus would also capture the technical variance that carries.
+* **Outcome:**
+  Across all 32,830 genes, 100.0% have $R^2_{\text{woman}} > R^2_{\text{GA}}$ (Figure A1.3a). The woman variable explains a median of 30.8% of variance (min 11.8%, max 94.5%), whereas linear gestational age explains a median of only 0.2% (max 16.5%). To note though, is that `woman_id` has a higher degrees-of-freedoms and also captures technical batch effects (since every woman belongs to one batch as shown in A1.2). This confirms that individual baseline differences dominate the transcriptome, while the GA signal is weak per gene and is likely concentrated in a small fraction of genes.
+* **What this means for the rest of the project:**
+* **Validation (Phase 2):** Splitting by sample randomly will leak woman identity as models can likely learn to recognize which woman a sample came from instead of learning gestational age. All splits and CV should keep each woman's samples together.
+* **Modelling (Phase 3):** Because number of genes > number of samples (32830 > 367) and 99% of genes have $R^2_{\text{GA}} < 0.056$, naive distance-based or unregularized models on all genes will be overwhelmed by woman-specific variation. Strong regularization and/or in-fold feature selection will be needed.
+
+
 
 ---
 
