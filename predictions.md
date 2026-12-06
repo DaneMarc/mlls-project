@@ -25,7 +25,9 @@
   * Random 5-fold CV (by sample) will produce lower errors than woman-grouped 5-fold CV for expression-based models due to leakage, while DummyRegressor will show almost no gap because it ignores expression and only predicts the training mean.
   * In particular, I think the distance-based models like the kNN regressor and SVR (RBF) will be fairly optimistic and perform poorly for woman-grouped splits as the distance across 32380 genes will be large as it is affected by individual-specific expression. In a random split, the samples that are closer to a point will very likely be from the same woman, allowing the model to learn GA from something like condition instead of genuine biological signal.
   * Ridge regression should achieve the lowest woman-grouped error among the baselines because it linearly weights the small subset of GA-correlated genes while shrinking noisy genes.
-
+* **Outcome:**
+  * Running A2.2 confirmed woman fingerprinting due to leakage. Under a random split, 97% of test samples have a same-woman sibling in training, and 35.69% have a same-woman sample as their nearest neighbour as opposed to 0% under `GroupKFold`. However, in A2.1 the error gaps were smaller than predicted. The Ridge regressor showed a **+0.270 RMSE / +0.512 MAE** optimism gap, the SVR (RBF) showed barely any gap and had the lowest errors, and the kNN regressor showed virtually no gap while barely beating the Dummy regressor.
+  * To note, unlike repeated samples with a fixed label, a woman's ~5 blood draws occur at different gestational ages across pregnancy. Thus, matching another visit from the same woman does not give the same GA. On the other hand, the Ridge regressor was most likely under-regularized for 32830 features. Despite the baseline gaps, splitting by woman remains sensible as real test samples come from new patients not in the training data.
 
 ---
 
