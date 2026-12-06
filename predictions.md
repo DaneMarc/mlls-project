@@ -19,6 +19,13 @@
 * **Modelling (Phase 3):** Because number of genes > number of samples (32830 > 367) and 99% of genes have $R^2_{\text{GA}} < 0.056$, naive distance-based or unregularized models on all genes will be overwhelmed by woman-specific variation. Strong regularization and/or in-fold feature selection will be needed.
 
 
+### Split by sample or woman (06/12/26)
+* **Predictions and Reasons:**
+  * Splitting by woman makes more sense in practical usage as the model will most likely be used to assess new patients, whose data is not in the training data, as opposed to return patients.
+  * Random 5-fold CV (by sample) will produce lower errors than woman-grouped 5-fold CV for expression-based models due to leakage, while DummyRegressor will show almost no gap because it ignores expression and only predicts the training mean.
+  * In particular, I think the distance-based models like the kNN regressor and SVR (RBF) will be fairly optimistic and perform poorly for woman-grouped splits as the distance across 32380 genes will be large as it is affected by individual-specific expression. In a random split, the samples that are closer to a point will very likely be from the same woman, allowing the model to learn GA from something like condition instead of genuine biological signal.
+  * Ridge regression should achieve the lowest woman-grouped error among the baselines because it linearly weights the small subset of GA-correlated genes while shrinking noisy genes.
+
 
 ---
 
