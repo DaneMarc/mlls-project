@@ -39,3 +39,11 @@ Raw Illumina intensities span `[-72.6, 57967.3]` with 29.1% negative/zero values
 
 ### 2. Running PCA on unscaled $\log_2$ expression values:
 Because all probes already share common $\log_2$ intensity units and almost a third of the values are low-variance background noise, dividing every probe by its standard deviation (using StandardScaler) would amplify thousands of unexpressed noisy probes to the same weight as genuinely expressed immune genes. Thus, it seems best to run PCA directly on unscaled $\log_2$ expression values.
+
+
+### 3. Using AUROC as evaluation metric for no-training baseline
+The Sweeney formula outputs a continuous score with no predefined decision threshold. AUROC allows us to evaluate threshold-free ranking across all possible cutoffs.
+
+
+### 4. Combining multiple probes mapped to one gene by taking highes-SD probe per gene
+For B2.1, use the single unique probe mapped to each Sweeney gene (`ILMN_2114568` for `GBP5`, `ILMN_1797522` for `DUSP3`, `ILMN_1735930` for `KLF2`). When collapsing multi-probe genes in later phases, I will select the highest-SD probe per gene computed in the training folds. Across the 6,962 multi-probe genes, 946 genes (13.6%) mix an always-detected probe (`raw > 0` in 100% of samples) with a mostly-undetected probe (`raw <= 0` in >50% of samples). Averaging would dilute signal with background noise across almost 1000 genes. While selecting the highest-SD probe inside training folds avoids picking dead/background probes and mostly preserves the signal when multiple probes agree.

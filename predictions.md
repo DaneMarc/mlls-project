@@ -46,4 +46,8 @@
 * **Outcome:** When coloured by disease, HIV status, and country the PCA plot does not show any clear clusters or separation by disease or HIV status, but there is a distinguishable cluster formed by samples from South Africa. This is also supported by the loadings as country explains 0.165 of variance of PC2 which is much higher than any variance explained by any variable in both PC1 and PC2.
 
 
+### Train in One Country, Test in the Other (06/12/26)
+* **Prediction:** Cross-country performance, such as South Africa to Malawi and Malawi to South Africa, will drop noticeably compared to 5-fold random stratified CV.
+* **Reason:** This is because Table B1.3a showed that `country` accounts for substantial global expression variation (16.5% of PC2 and 24.3% of PC6). Such expression differences between cohorts can shift decision boundaries and hurt transfer between countries. I expect Malawi to South Africa to drop suffer a bigger drop in performance due to its smaller training set.
+
 ---
