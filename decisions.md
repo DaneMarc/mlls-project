@@ -16,12 +16,20 @@ Fig A1.2d shows gene standard deviations vary substantially across genes. Standa
 Even though batch is present in test set metadata, Fig A1.2e show that Batch 5 has only 7 training samples (all sPTD) and 67 test samples, and Batch 32 has 32 training samples (all in Control) vs 0 test samples which makes batch confounded with pregnancy group and indirectly with gestational age. In addtion, Fig A1.2f shows that Batch 5 and 32 did not form clusters and mix in evenly with the other batches.
 
 
-### 4. Splitting strategy (GroupKFold, 5 folds, grouped by woman_id):
+### Using 5-fold Cross-Validation as a standard
+Using `GroupKFold` with 5 splits instead of a single train/validation split or 10-fold/leave-one-out CV as the dataset has limited effective sample sizes e.g **78 distinct women** in Project A (`Table A1.1`). A single hold-out split would validate on very few women while discarding 20–30% of scarce training data. 5 folds hold out ~15–16 women per fold while training on ~80% of women (~62 women); $K = 10$ would validate on only ~7–8 women per fold.
+
+
+### 4. Splitting strategy - Splitting by woman:
 Figure A1.3a shows that 100% of genes are explained more by woman identity than gestational age. Table A2.2 also concretely shows that there is substantial leakage in randomly split sets (35.7% same-woman nearest neighbours under random split vs. 0% under grouped split).
 
 
 ### 5. Metrics (RMSE primary, MAE secondary):
 In Table A2.1 the disparity in the Ridge regressor errors (grouped RMSE 10.94 vs. MAE 7.51) shows why reporting both matters as RMSE penalizes large outlier errors while MAE shows typical error in weeks.
+
+
+### Using `SelectKBest(score_func=f_regression, k=k)` for gene selection
+Ranking and selecting the top $k \in \{10, 25, 50, 100, 500\}$ genes using univariate `f_regression` inside `SelectKBest`. `f_regression` computes the univariate linear $F$-statistic $F = \frac{r^2}{1 - r^2}(n - 2)$. Because `Table A1.3` showed that woman identity dominates overall variance (`100%` of genes have $R^2_{\text{woman}} > R^2_{\text{GA}}$), an unsupervised variance filter would mostly select woman-specific genes rather than GA-informative genes. A supervised target-based filter (`f_regression`) isolates the small subset of GA-associated genes ($R^2_{\text{GA}}$ up to `0.165`) cleanly.
 
 
 ### 6. Preprocessing & feature selection strictly inside CV Pipeline:
@@ -33,12 +41,16 @@ Table A2.3 and Figure A2.3 show that selecting genes outside CV inflates RMSE by
 ## Project B — Active Tuberculosis (TB) (GSE37250)
 
 
-### 1. $\log_2$ transforming probe intensities with floor at 1.0 (Figure B1.3a):
-Table B1.3aRaw expression intensities span `[-72.6, 57967.3]` with 29.1% negative/zero values most likely from background subtraction. Flooring at `1.0` before $\log_2$ allows us to log transform the expression values without introducing `NaN`s.
+### 1. $\log_2$ transforming probe intensities with an offset of the the training set value minimum + 1 (73.6) (Figure B1.3a):
+Table B1.3a Raw expression intensities span `[-72.6, 57967.3]` with 29.1% negative/zero values most likely from background subtraction. Adding the offset before $\log_2$ allows us to log transform the expression values and reduce right skew without introducing `NaN`s.
 
 
-### 2. Running PCA on unscaled $\log_2$ expression values (Figure B1.3a):
-Because all probes already share common $\log_2$ intensity units and almost a third of the values are low-variance background noise, dividing every probe by its standard deviation (using StandardScaler) would amplify thousands of unexpressed noisy probes to the same weight as genuinely expressed immune genes. Thus, it seems best to run PCA directly on unscaled $\log_2$ expression values.
+### 2. Running PCA on centered (unscaled) shifted $\log_2$ expression values (`Figure B1.3b`)
+All 47323 probes are already on a common shifted $\log_2$ intensity scale, so there is no unit mismatch. Also mostly-undetected probes (`raw > 0` in $<50\%$ of patients; 13,073 probes = 27.6%) and detected probes have similar median SDs (`0.333` vs. `0.326`, `Figure B1.3b`), detected probes contribute more to the high-SD. Running centered (unscaled) PCA preserves large biological $\log_2$ fold-changes instead of down-weighting them to the same variance as background probes.
+
+
+### 3. Using Stratified 5-fold Cross-Validation
+Using `StratifiedKFold` with 5 splits instead of a single train/validation split or 10-fold/leave-one-out CV as the dataset has limited effective sample sizes e.g. smallest Malawi control cells of **24–28 patients**(`Table B1.1a`). A single hold-out split would validate on very control patients while discarding 20–30% of scarce training data. Under joint `disease_state × hiv_status × country` stratification, $K = 5$ keeps ~5 patients from the smallest class (`24 / 5 ≈ 5`) in every validation fold while training on ~343 patients and $K = 10$ would drop the smallest cell to only 2 patients per fold.
 
 
 ### 3. Using AUROC as evaluation metric for no-training baseline
@@ -46,7 +58,7 @@ The Sweeney formula outputs a continuous score with no predefined decision thres
 
 
 ### 4. Combining multiple probes mapped to one gene by taking highes-SD probe per gene (Table B2.1c)
-For B2.1, I use the single unique probe mapped to each Sweeney gene (`ILMN_2114568` for `GBP5`, `ILMN_1797522` for `DUSP3`, `ILMN_1735930` for `KLF2`). When collapsing multi-probe genes in later phases, I will select the highest-SD probe per gene computed in the training folds. Across the 6,962 multi-probe genes, 946 genes (13.6%) mix an always-detected probe (`raw > 0` in 100% of samples) with a mostly-undetected probe (`raw <= 0` in >50% of samples). Averaging would dilute signal with background noise across almost 1000 genes. While selecting the highest-SD probe inside training folds avoids picking dead/background probes and mostly preserves the signal when multiple probes agree.
+For B2.1, I use the single unique probe mapped to each Sweeney gene (`ILMN_2114568` for `GBP5`, `ILMN_1797522` for `DUSP3`, `ILMN_1735930` for `KLF2`). When collapsing multi-probe genes in later phases, I will select the highest-SD probe per gene computed in the training folds. Across the 6,962 multi-probe genes, 946 genes (13.6%) mix an always-detected probe (`raw intensity > 0` in 100% of samples) with a mostly-undetected probe (`raw intensity <= 0` in >50% of samples). Averaging would dilute signal with background noise across almost 1000 genes. While selecting the highest-SD probe inside training folds avoids picking dead/background probes and mostly preserves the signal when multiple probes agree.
 
 
 ### 5. Baseline logistic regression setup (B2.2)
