@@ -43,11 +43,16 @@
 ### Prediction about what dominates variance (06/12/26)
 * **Prediction:** I think country will explain a larger share of expression variance than disease and HIV status.
 * **Reason:** Similar to project A, I think the biological differences between people from different countries is bigger and will superseded that from disease or HIV status and thus affect expression more.
-* **Outcome:** When coloured by disease, HIV status, and country the PCA plot does not show any clear clusters or separation by disease or HIV status, but there is a distinguishable cluster formed by samples from South Africa. This is also supported by the loadings as country explains 0.165 of variance of PC2 which is much higher than any variance explained by any variable in both PC1 and PC2.
+* **Outcome:** When coloured by disease, HIV status, and country the PCA plot does not show any clear clusters or separation by disease or HIV status, but there is a distinguishable cluster formed by samples from South Africa. This is also supported by the PC scores (Table B1.3a) as country explains 0.165 of variance of PC2 which is much higher than any variance explained by any variable in both PC1 and PC2.
 
 
-### Train in One Country, Test in the Other (06/12/26)
+### Prediction on cross-country performance (06/12/26)
 * **Prediction:** Cross-country performance, such as South Africa to Malawi and Malawi to South Africa, will drop noticeably compared to 5-fold random stratified CV.
 * **Reason:** This is because Table B1.3a showed that `country` accounts for substantial global expression variation (16.5% of PC2 and 24.3% of PC6). Such expression differences between cohorts can shift decision boundaries and hurt transfer between countries. I expect Malawi to South Africa to drop suffer a bigger drop in performance due to its smaller training set.
+* **Outcome:**
+Random 5-fold stratified CV achieved **AUROC = 0.919**. Cross-country transfer dropped substantially in both directions:
+  * `Train South Africa → Test Malawi`: **AUROC = 0.801** (−0.119 gap)
+  * `Train Malawi → Test South Africa`: **AUROC = 0.826** (−0.093 gap)
+The cross-country AUROC drop matched my prediction. However, `South Africa → Malawi` actually dropped slightly more (`−0.119`) than `Malawi → South Africa` (`−0.093`) despite South Africa having more training samples. This is likely because Malawi's non-TB `other disease` signature is harder to capture to when trained on South Africa alone.
 
 ---

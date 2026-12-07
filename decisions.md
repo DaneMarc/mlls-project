@@ -33,11 +33,11 @@ Table A2.3 and Figure A2.3 show that selecting genes outside CV inflates RMSE by
 ## Project B — Active Tuberculosis (TB) (GSE37250)
 
 
-### 1. $\log_2$ transforming probe intensities with floor at 1.0:
-Raw Illumina intensities span `[-72.6, 57967.3]` with 29.1% negative/zero values most likely from background subtraction. Flooring at `1.0` before $\log_2$ allows us to log transform the expression values and compress the right skew without introducing `NaN`s.
+### 1. $\log_2$ transforming probe intensities with floor at 1.0 (Figure B1.3a):
+Table B1.3aRaw expression intensities span `[-72.6, 57967.3]` with 29.1% negative/zero values most likely from background subtraction. Flooring at `1.0` before $\log_2$ allows us to log transform the expression values without introducing `NaN`s.
 
 
-### 2. Running PCA on unscaled $\log_2$ expression values:
+### 2. Running PCA on unscaled $\log_2$ expression values (Figure B1.3a):
 Because all probes already share common $\log_2$ intensity units and almost a third of the values are low-variance background noise, dividing every probe by its standard deviation (using StandardScaler) would amplify thousands of unexpressed noisy probes to the same weight as genuinely expressed immune genes. Thus, it seems best to run PCA directly on unscaled $\log_2$ expression values.
 
 
@@ -45,5 +45,18 @@ Because all probes already share common $\log_2$ intensity units and almost a th
 The Sweeney formula outputs a continuous score with no predefined decision threshold. AUROC allows us to evaluate threshold-free ranking across all possible cutoffs.
 
 
-### 4. Combining multiple probes mapped to one gene by taking highes-SD probe per gene
-For B2.1, use the single unique probe mapped to each Sweeney gene (`ILMN_2114568` for `GBP5`, `ILMN_1797522` for `DUSP3`, `ILMN_1735930` for `KLF2`). When collapsing multi-probe genes in later phases, I will select the highest-SD probe per gene computed in the training folds. Across the 6,962 multi-probe genes, 946 genes (13.6%) mix an always-detected probe (`raw > 0` in 100% of samples) with a mostly-undetected probe (`raw <= 0` in >50% of samples). Averaging would dilute signal with background noise across almost 1000 genes. While selecting the highest-SD probe inside training folds avoids picking dead/background probes and mostly preserves the signal when multiple probes agree.
+### 4. Combining multiple probes mapped to one gene by taking highes-SD probe per gene (Table B2.1c)
+For B2.1, I use the single unique probe mapped to each Sweeney gene (`ILMN_2114568` for `GBP5`, `ILMN_1797522` for `DUSP3`, `ILMN_1735930` for `KLF2`). When collapsing multi-probe genes in later phases, I will select the highest-SD probe per gene computed in the training folds. Across the 6,962 multi-probe genes, 946 genes (13.6%) mix an always-detected probe (`raw > 0` in 100% of samples) with a mostly-undetected probe (`raw <= 0` in >50% of samples). Averaging would dilute signal with background noise across almost 1000 genes. While selecting the highest-SD probe inside training folds avoids picking dead/background probes and mostly preserves the signal when multiple probes agree.
+
+
+### 5. Baseline logistic regression setup (B2.2)
+Fitting `make_pipeline(StandardScaler(), LogisticRegression(max_iter=10000))` on $\log_2$-transformed probes. With 47323 features and 429 samples, unpenalized logistic regression fails due to separation, so L2 regularization is necessary. `StandardScaler` is placed inside the `Pipeline` so the L2 penalty treats probes on a comparable scale without leaking validation-fold statistics (`Table B2.2`).
+
+
+### 6. Validation splitting strategy (B2.4)
+Using **5-fold `StratifiedKFold`** stratified jointly on **`disease_state × hiv_status × country`**. `Table B1.1a` shows small Malawi non-TB subgroups (24–28 patients) that could become unbalanced under plain `active_tb` stratification, and `Table B2.2` shows a `0.093–0.119` AUROC drop across countries.
+
+
+### 7. Leak-free decision threshold selection (B2.3 & B2.4)
+Choosing the classification cutoff targeting the WHO minimum (**90% sensitivity**, $\ge 70\%$ specificity) inside each outer training fold using **5-fold inner out-of-fold probabilities**, then applying that fixed cutoff to the outer test fold. `Table B2.3` shows that choosing the threshold directly on the validation fold overstates specificity by **+4.0%** (`0.794` vs. honest `0.753`) and accuracy by **+2.6%**.
+
