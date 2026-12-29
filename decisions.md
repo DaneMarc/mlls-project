@@ -28,12 +28,17 @@ Figure A1.3a shows that 100% of genes are explained more by woman identity than 
 In Table A2.1 the disparity in the Ridge regressor errors (grouped RMSE 10.94 vs. MAE 7.51) shows why reporting both matters as RMSE penalizes large outlier errors while MAE shows typical error in weeks.
 
 
-### Using `SelectKBest(score_func=f_regression, k=k)` for gene selection
+### 6. Using `SelectKBest(score_func=f_regression, k=k)` for gene selection:
 Ranking and selecting the top $k \in \{10, 25, 50, 100, 500\}$ genes using univariate `f_regression` inside `SelectKBest`. `f_regression` computes the univariate linear $F$-statistic $F = \frac{r^2}{1 - r^2}(n - 2)$. Because `Table A1.3` showed that woman identity dominates overall variance (`100%` of genes have $R^2_{\text{woman}} > R^2_{\text{GA}}$), an unsupervised variance filter would mostly select woman-specific genes rather than GA-informative genes. A supervised target-based filter (`f_regression`) isolates the small subset of GA-associated genes ($R^2_{\text{GA}}$ up to `0.165`) cleanly.
 
 
-### 6. Preprocessing & feature selection strictly inside CV Pipeline:
+### 7. Preprocessing & feature selection strictly inside CV Pipeline:
 Table A2.3 and Figure A2.3 show that selecting genes outside CV inflates RMSE by up to 0.61 weeks / 8.23% at k = 25
+
+
+### 8. Filtering out probes/features with NaN entrez_id in gene_annotations:
+Probes with NaN entrez_id values have no gene symbol or description and upon further investigation seem to be associated with background control probes and spike ins. I will filter these out as they are not real features indicative of gene expression.
+
 
 
 ---
