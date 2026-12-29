@@ -29,6 +29,12 @@
   * Running A2.2 confirmed woman fingerprinting due to leakage. Under a random split, 97% of test samples have a same-woman sibling in training, and 35.69% have a same-woman sample as their nearest neighbour as opposed to 0% under `GroupKFold`. However, in A2.1 the error gaps were smaller than predicted. The Ridge regressor showed a **+0.270 RMSE / +0.512 MAE** optimism gap, the SVR (RBF) showed barely any gap and had the lowest errors, and the kNN regressor showed virtually no gap while barely beating the Dummy regressor.
   * To note, unlike repeated samples with a fixed label, a woman's ~5 blood draws occur at different gestational ages across pregnancy. Thus, matching another visit from the same woman does not give the same GA. On the other hand, the Ridge regressor was most likely under-regularized for 32830 features. Despite the baseline gaps, splitting by woman remains sensible as real test samples come from new patients not in the training data.
 
+
+### Model family performance on gestational age (29/12/26)
+* **Prediction:** I expect the sparse regularised linear models like Lasso to get the lowest woman-grouped RMSE, alongside a properly tuned Ridge model with an appropriate alpha. SVR and tree models like random forest somewhere in the middle, and kNN last.
+* **Reason:** With 32,799 genes and only ~294 training samples per fold (p >> n), regularised linear models should perform better than more flexible models since there are too few samples to separate signal from noise. As shown in A1.3, GA explains very little of most genes (median R² = 0.002, max = 0.165) while woman/indentity explains more (median R² = 0.308). Thus, I expect the L1 penalty to help by setting most uninformative genes to 0. This can also be seen in the results in A2.1 and A2.3 where Ridge with alpha = 1 on all genes was the worst baseline (10.94 weeks), but dropped to 7.26 weeks with only 10 genes selected in-fold, so the problem seems to be too little regularisation rather than linearity. kNN should do the worst as its distances weight all genes equally which will suffer under the curse of dimensionality and inherent biological differences between women.
+
+
 ---
 
 
