@@ -40,6 +40,18 @@ Table A2.3 and Figure A2.3 show that selecting genes outside CV inflates RMSE by
 Probes with NaN entrez_id values have no gene symbol or description and upon further investigation seem to be associated with background control probes and spike ins. I will filter these out as they are not real features indicative of gene expression.
 
 
+### 9. Model families, preprocessing and grids for A3.1
+
+Each model family tests an assumption about the GA signal. From Figure A1.3a we know that GA explains little of any single gene, but not whether the signal is spread over many genes or concentrated in a few. Thus, I will be testing the following:
+* Ridge: many genes with small GA signal.
+* Lasso: a few very informative genes with the rest set to 0.
+* SVR (RBF): smooth non-linear signal.
+* Random forest: to test thresholds and gene interactions.
+* kNN: whether overall similarity helps when generalising to unseen women.
+
+For preprocessing, `StandardScaler` is used in every pipeline because gene SDs vary (Figure A1.2d), which will affect distances and penalties. Random forest is invariant to scale but standardisation is kept for uniformity. For random forest, I will also use SelectKBest to select a specified number of top genes correlated with GA as weak signal from most of the genes will be uninformative. This will be tuned in each training fold.
+
+
 
 ---
 
