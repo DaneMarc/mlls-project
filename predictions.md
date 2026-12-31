@@ -44,6 +44,11 @@ Initially, Lasso performed the best with `6.782 ± 0.488w` RMSE and using 45–6
 `Lasso + Ridge` performed better and got an `7.018 ± 0.492w` RMSE (using 13–20 genes per fold) which is a rather modest loss of `+0.236 ± 0.127w` compared to the full Lasso reference model (`6.782w`). `SelectKBest + Ridge` on the otherhand, performed worse at `7.305 ± 0.511w` RMSE, which could imply that the L1 regularization does help avoid keeping redundant or correlated genes in the 20 gene panel.
 
 
+### Residuals across gestational age (31/12/26)
+* **Prediction:** I think the model will predict higher GA for early samples and lower for late samples, so the residual will slope downwards against true GA.
+* **Reason:** I think the safest way for a model optimise is to pull estimates to the average by deafult hence the prediction.
+
+
 
 ---
 
