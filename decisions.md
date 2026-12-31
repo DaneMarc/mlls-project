@@ -41,7 +41,6 @@ Probes with NaN entrez_id values have no gene symbol or description and upon fur
 
 
 ### 9. Model families, preprocessing and grids for A3.1
-
 Each model family tests an assumption about the GA signal. From Figure A1.3a we know that GA explains little of any single gene, but not whether the signal is spread over many genes or concentrated in a few. Thus, I will be testing the following:
 * Ridge: many genes with small GA signal.
 * Lasso: a few very informative genes with the rest set to 0.
@@ -62,6 +61,13 @@ Regularization strengths are spaced on a log scale because their effect depends 
 
 For SelectBestK, I set it from 25 - 4000, as previous iterations hit the upper bound I set at 2000 occasionally. For Random Forest, I limit it to 1000 to keep runtime manageable.
 
+
+### 10. 20-gene panel model
+For the 20-gene panel model, I will be testing two selectors to select the genes for a linear Ridge model as phase A3.1 showed that the model family does not matter as much once relevant genes are selected (Table A3.1a). I will test the following:
+* SelectKBest (`SelectKBest(score_func=f_regression)`) which scores each gene alone
+* Lasso (`SelectFromModel(Lasso())`) which chooses genes together and avoids repeating the same information.
+
+SelectKBest keeps 5, 10, 15 or 20 genes. Lasso alpha runs from 0.40 to 2.51 (`np.logspace(-0.4, 0.4, 17)`), and the panel is capped at the 20 genes with the largest weights. To ensure the stability of the gene selection, I repeat the gene selection on 100 random subsets of 80% of the women. I resample women because samples from the same woman are not independent.
 
 
 ---
