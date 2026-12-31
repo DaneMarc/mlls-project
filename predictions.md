@@ -33,7 +33,9 @@
 ### Model family performance on gestational age (29/12/26)
 * **Prediction:** I expect the sparse regularised linear models like Lasso to get the lowest woman-grouped RMSE, alongside a properly tuned Ridge model with an appropriate alpha. SVR and tree models like random forest somewhere in the middle, and kNN last.
 * **Reason:** With 32,799 genes and only ~294 training samples per fold (p >> n), regularised linear models should perform better than more flexible models since there are too few samples to separate signal from noise. As shown in A1.3, GA explains very little of most genes (median R² = 0.002, max = 0.165) while woman/indentity explains more (median R² = 0.308). Thus, I expect the L1 penalty to help by setting most uninformative genes to 0. This can also be seen in the results in A2.1 and A2.3 where Ridge with alpha = 1 on all genes was the worst baseline (10.94 weeks), but dropped to 7.26 weeks with only 10 genes selected in-fold, so the problem seems to be too little regularisation rather than linearity. kNN should do the worst as its distances weight all genes equally which will suffer under the curse of dimensionality and inherent biological differences between women.
-
+* **Outcome:**
+Initially, Lasso performed the best with `6.782 ± 0.488w` RMSE and using 45–67 non-zero genes and kNN, expectedly, performed the worst with `8.101 ± 0.261w` RMSE and barely beat the Dummy regressor at `8.381 ± 0.400w`. Random forest `(7.566 ± 0.316w RMSE)`, Ridge `(7.419 ± 0.455w RMSE)`, and SVR `(7.201 ± 0.530w RMSE)` did alright. I then decided to add SelectKBest as a form of feature filtering to Random forest, Ridge, and SVR, which substantially improved their scores to `(6.775 ± 0.421w RMSE)`, `(6.807 ± 0.738w RMSE)`, and `(6.777 ± 0.395w RMSE)` respectively. This brought them practically in line with Lasso at the top of the pack.
+  
 
 ---
 
