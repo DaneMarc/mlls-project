@@ -67,7 +67,7 @@ For the 20-gene panel model, I will be testing two selectors to select the genes
 * SelectKBest (`SelectKBest(score_func=f_regression)`) which scores each gene alone
 * Lasso (`SelectFromModel(Lasso())`) which chooses genes together and avoids repeating the same information.
 
-SelectKBest keeps 5, 10, 15 or 20 genes. Lasso alpha runs from 0.40 to 2.51 (`np.logspace(-0.4, 0.4, 17)`), and the panel is capped at the 20 genes with the largest weights. To ensure the stability of the gene selection, I repeat the gene selection on 100 random subsets of 80% of the women. I resample women because samples from the same woman are not independent.
+SelectKBest keeps 5, 10, 15 or 20 genes. Lasso alpha runs from 0.40 to 2.51 (`np.logspace(-0.4, 0.4, 17)`), and the panel is capped at the 20 genes with the largest weights. To test the stability of the gene selection, I repeat the gene selection on 100 random subsets of 80% of the women. I resample women because samples from the same woman are not independent.
 
 
 ---
