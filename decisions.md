@@ -49,18 +49,18 @@ Each model family tests an assumption about the GA signal. From Figure A1.3a we 
 * Random forest: to test thresholds and gene interactions.
 * kNN: whether overall similarity helps when generalising to unseen women.
 
-For preprocessing, `StandardScaler` is used in every pipeline because gene SDs vary (Figure A1.2d), which will affect distances and penalties. Random forest is invariant to scale but standardisation is kept for uniformity. For random forest, I will also use SelectKBest to select a specified number of top genes correlated with GA as weak signal from most of the genes will be uninformative. This will be tuned in each training fold.
+For preprocessing, `StandardScaler` is used in every pipeline (except Random Forest as it is scale invariant) because gene SDs vary (Figure A1.2d), which will affect distances and penalties. In addition, for each model family (except Lasso), I will also add SelectKBest as a feature filter to test how removing noisy genes affects performance. This will be tuned in each training fold.
 
 Hyperparameter grids for A3.1 
 Regularization strengths are spaced on a log scale because their effect depends on relative (multiplicative) changes rather than absolute (additive) changes.
 
-* **Ridge, alpha = 1e1 to 1e7 (`np.logspace(1, 7, 13)`; 13 values, half a power of 10 apart).** alpha = 1 did worse than Dummy (Table A2.1), so I set the starting  start above it. The upper limit is at 1e7 as this is about the total variation in the scaled training data (294 samples × 32,799 genes ≈ 10^7). At that point the penalty outweighs the data and Ridge predicts close to the average GA, so there is no reason to go higher.
-* **Lasso, alpha = 0.16 to 3.16 (`np.logspace(-0.8, 0.5, 14)`; 14 values, 0.1 power of 10 apart).** Every weight is set to 0 at alpha max = 3.4 (~10^0.53) (computed from training data). Thus, I will start the search from just below that (10^0.5) down to about 5% of it where alpha = 0.158 (~10^-0.8).
-* **SVR, C = 10 to 1000, gamma = 0.01 to 1 times 1/p.** C = 1 barely beat Dummy (Table A2.1), so I only try larger values for C. 1/p is the natural scale for gamma as distance grows with the number fo genes.
-* **kNN, k = 3 to 50.** k = 5 barely beat Dummy (Table A2.1), so I try averaging over more samples, up to about a fifth of the ~234 inner training samples.
-* **Random forest, 50 to 500 genes or all.** This covers the range tested in Table A2.3. Depth and leaf size control overfitting. I use 200 trees as more trees only make the average more stable.
+* Ridge, alpha = 1e1 to 1e7 (`np.logspace(0, 7, 15)`; 15 values, half a power of 10 apart). alpha = 1 did worse than Dummy (Table A2.1), so I set the starting  start above it. The upper limit is at 1e7 as this is about the total variation in the scaled training data (294 samples × 32,799 genes ≈ 10^7). At that point the penalty outweighs the data and Ridge predicts close to the average GA, so there is no reason to go higher.
+* Lasso, alpha = 0.16 to 3.16 (`np.logspace(-0.8, 0.5, 14)`; 14 values, 0.1 power of 10 apart). Every weight is set to 0 at alpha max = 3.4 (~10^0.53) (computed from training data). Thus, I will start the search from just below that (10^0.5) down to about 5% of it where alpha = 0.158 (~10^-0.8).
+* SVR, C = 1 to 1000, gamma = 0.01 to 1 times 1/p. C = 1 barely beat Dummy (Table A2.1), so I will try larger values for C. 1/p is the natural scale for gamma as distance grows with the number fo genes.
+* kNN, k = 3 to 60. k = 5 barely beat Dummy (Table A2.1), so I try averaging over more samples, up to about a fifth of the ~234 inner training samples. And previous runs hit the edge at 50
+* For Random forest I will use two sets of hyperparameters. For the random forest model using all genes, I fix max features to `sqrt` because larger values were too slow. I also set max depth to (5, None) and leaf size to (1, 2, 5) to control overfitting if needed. For the random forest model using SelectKBest, I fix max depth to None as preliminary runs used it on all folds and set max features to (1/3, 2/3, 1) as, again, preliminary runs tended to use 1/3. I use a fixed 200 trees.
 
-If a selected parameter is at the edge, the grid will be widened.
+For SelectBestK, I set it from 25 - 4000, as previous iterations hit the upper bound I set at 2000 occasionally. For Random Forest, I limit it to 1000 to keep runtime manageable.
 
 
 
