@@ -40,6 +40,8 @@ Initially, Lasso performed the best with `6.782 ± 0.488w` RMSE and using 45–6
 ### 20-gene panel model (31/12/26)
 * **Prediction:** I expect the 20-gene panel to perform worse (higher RMSE) than the full Lasso model. However, I think the degradation in performance will only be modest as Ridge with only 10 in-fold genes already reached 7.26 weeks (Table A2.3). Since I will be testing two selectors for the gene panel, SelectKBest and a Lasso selection, I think the Lasso selection will perform better as chooses genes together, while SelectKBest chooses based on correlation to GA irrespective of any possible gene interactions
 * **Reason:** The reference Lasso model uses 45-67 non-zero genes which appears to be the optimal range (Table A3.1d). Thus, limiting the number of features to 20 should remove some informative genes.
+* **Outcome:**
+`Lasso + Ridge` performed better and got an `7.018 ± 0.492w` RMSE (using 13–20 genes per fold) which is a rather modest loss of `+0.236 ± 0.127w` compared to the full Lasso reference model (`6.782w`). `SelectKBest + Ridge` on the otherhand, performed worse at `7.305 ± 0.511w` RMSE, which could imply that the L1 regularization does help avoid keeping redundant or correlated genes in the 20 gene panel.
 
 
 
