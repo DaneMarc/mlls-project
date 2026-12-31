@@ -62,8 +62,12 @@ Regularization strengths are spaced on a log scale because their effect depends 
 For SelectBestK, I set it from 25 - 4000, as previous iterations hit the upper bound I set at 2000 occasionally. For Random Forest, I limit it to 1000 to keep runtime manageable.
 
 
-### 10. 20-gene panel model
-For the 20-gene panel model, I will be testing two selectors to select the genes for a linear Ridge model as phase A3.1 showed that the model family does not matter as much once relevant genes are selected (Table A3.1a). I will test the following:
+### 10 Reference model
+I will be using the Lasso model as the reference model from here on out as it performs just as well as the other models using SelectKBest for feature selection but it does it inherently and there are less parameters to tune.
+
+
+### 11. 20-gene panel model
+For the 20-gene panel model, I will be testing two selectors to select the genes for a linear Ridge model as phase A3.1 showed that the model family does not matter as much once relevant genes are selected (Table A3.1a). Also, the Ridge model is used as it is the direct L2 counterpart to the Lasso model we will be using as a reference. I will test the following:
 * SelectKBest (`SelectKBest(score_func=f_regression)`) which scores each gene alone
 * Lasso (`SelectFromModel(Lasso())`) which chooses genes together and avoids repeating the same information.
 
