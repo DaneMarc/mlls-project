@@ -52,7 +52,9 @@ Initially, Lasso performed the best with `6.782 ± 0.488w` RMSE and using 45–6
 
 ### Do complicated pregnancies look older? (01/01/27)
 * **Prediction and reason:** I expect complicated pregnancies to look younger in general as the normal pregnancies tend to have later samples (Figure 1.2a). At matched GA, I think complicated pregnancies will have larger residuals compared to normal pregnancies as I expect the model to model normal pregnancies better.
-
+* **Outcome:** Both complicated pregnancy groups had more negative (`true − predicted GA`) residuals (`Table A4.2`, `Figure A4.2`).
+  * Preterm births were predicted to be 1.90 weeks older at the median than Control ($p = 0.037$).
+  * Early preeclampsia showed a similar median shift at 2.17 weeks older, but was not statistically significant ($p = 0.342$) due to the small number of women (`n = 6`).
 
 ---
 
