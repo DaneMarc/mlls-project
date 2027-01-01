@@ -75,8 +75,7 @@ SelectKBest keeps 5, 10, 15 or 20 genes. Lasso alpha runs from 0.40 to 2.51 (`np
 
 
 ### 12. Residual analysis and correction
-I will define residual as true - predicted GA. Negative means the sample is predicted to be older than it is and vice versa.
-
+I will define residual as `true - predicted` GA. Negative means the sample is predicted to be older than it is and vice versa. From figure A4.1, we can see that the predictions are pulled towards the average GA e.g. early samples are predicted to have higher GA and late samples lower GA. The most direct fix is to undo this. In each outer training fold I fit `predicted = a + b × true` on inner out-of-fold predictions, then apply `(prediction − a) / b` to the test fold. After testing the correction, I decided to continue using the uncorrected Lasso model as the reference due to its lower RMSE (Table A4.1).
 
 ---
 
