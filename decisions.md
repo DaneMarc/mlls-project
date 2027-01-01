@@ -82,6 +82,10 @@ I will define residual as `true - predicted` GA. Negative means the sample is pr
 To be able to match GAs, I only use samples up to 33.4 weeks (last preeclampsia visit). I average the residuals per woman as visits from the same woman are not independent and could inflate p values. PPROM and sPTD are also combined as preterm birth, as in the brief. For the test, I will be using Mann-Whitney U as it doesn't assume a normal distribution and preeclampsia has only 6 women.
 
 
+### 14. Personalising with the first visit
+I only score later visits as the true GA of the first visit is given. Each test woman is fully held out, and only her first-visit GA is used. I fit a linear regression on the training women's later visits, using the Lasso prediction, the first-visit prediction and the first-visit GA and apply it to held-out test women's later visits. Using a learned linear correction rather than something like a fixed offset lets the model subtract part of a woman's baseline (first_pred ≈ −0.33) and anchor on first_ga (≈ +0.44).
+
+
 ---
 
 ## Project B — Active Tuberculosis (TB) (GSE37250)
