@@ -74,6 +74,10 @@ For the 20-gene panel model, I will be testing two selectors to select the genes
 SelectKBest keeps 5, 10, 15 or 20 genes. Lasso alpha runs from 0.40 to 2.51 (`np.logspace(-0.4, 0.4, 17)`), and the panel is capped at the 20 genes with the largest weights. To test the stability of the gene selection, I repeat the gene selection on 100 random subsets of 80% of the women. I resample women because samples from the same woman are not independent.
 
 
+### 12. Residual analysis and correction
+I will define residual as true - predicted GA. Negative means the sample is predicted to be older than it is and vice versa.
+
+
 ---
 
 ## Project B — Active Tuberculosis (TB) (GSE37250)
