@@ -47,7 +47,7 @@ Initially, Lasso performed the best with `6.782 ± 0.488w` RMSE and using 45–6
 ### Residuals across gestational age (31/12/26)
 * **Prediction:** I think the model will predict higher GA for early samples and lower for late samples, so the residual will slope upwards against true GA.
 * **Reason:** I think the safest way for a model optimise is to pull estimates to the average by deafult hence the prediction.
-
+* **Outcome:** The slope did trend upwards and early GA samples were indeed under-predicted with higher GA while late GA samples were similarly under-predicted with lower GA
 
 
 ---
