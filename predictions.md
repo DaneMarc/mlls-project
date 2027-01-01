@@ -49,6 +49,11 @@ Initially, Lasso performed the best with `6.782 ± 0.488w` RMSE and using 45–6
 * **Reason:** I think the safest way for a model optimise is to pull estimates to the average by deafult hence the prediction.
 * **Outcome:** Early samples had high predicted GA and late samples had low predicted GA. Thus, the residual slopes upwards against true GA (Figure A4.1).
 
+
+### Do complicated pregnancies look older? (01/01/27)
+* **Prediction and reason:** I expect complicated pregnancies to look younger in general as the normal pregnancies tend to have later samples (Figure 1.2a). At matched GA, I think complicated pregnancies will have larger residuals compared to normal pregnancies as I expect the model to model normal pregnancies better.
+
+
 ---
 
 
