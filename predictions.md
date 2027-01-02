@@ -84,4 +84,9 @@ Random 5-fold stratified CV achieved **AUROC = 0.934**. Cross-country transfer d
   * `Train Malawi → Test South Africa`: **AUROC = 0.821** (−0.113 gap)
 The cross-country AUROC drop matched my prediction. However, `South Africa → Malawi` actually dropped slightly more (`−0.128`) than `Malawi → South Africa` (`−0.113`) despite South Africa having more training samples. This might be because Malawi's non-TB `other disease` signature is harder to capture to when trained on South Africa alone.
 
+### Model family performance for active TB (02/01/27)
+* **Prediction:** I think all tested models will beat the Sweeney score (0.910) but not substantially. I also expect all models to be fairly close to each other but I give the edge to L2 logistic regression.
+* **Reason:** The TB signal is much stronger than the GA signal e.g disease state explains 30% of PC2 (Table B1.3a), whereas GA explained at most 16.5% of any single gene (Figure A1.3a). A relatively strong signal spread over many genes should suit L2 over L1 logistic regression. Also, an untuned logistic regression on all probes already managed to reache 0.934 (Table B2.2).
+
+
 ---
