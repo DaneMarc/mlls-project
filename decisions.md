@@ -122,3 +122,11 @@ Using **5-fold `StratifiedKFold`** stratified jointly on **`disease_state × hiv
 ### 7. Leak-free decision threshold selection (B2.3 & B2.4)
 Choosing the classification cutoff targeting the WHO minimum (**90% sensitivity**, $\ge 70\%$ specificity) inside each outer training fold using **5-fold inner out-of-fold probabilities**, then applying that fixed cutoff to the outer test fold. `Table B2.3` shows that choosing the threshold directly on the validation fold overstates specificity by **+4.0%** (`0.794` vs. honest `0.753`) and accuracy by **+2.6%**.
 
+
+### 8. Changes to the protocol before Phase 3
+* **For multi-probe genes, I will use the probe with the highest mean instead of highest SD.** I initially chose highest SD to avoid the picking noisy background probes but after log transforming, noise varies as much as real signal. For 1,721 of 6,455 genes it picked a mostly undetected probe (where raw intensity > 0 in less than half of the patients) even though a detected one was available. Highest mean does this for only 2 genes (Table B3.0a).
+* **Inner folds:** I did not state if or how my inner folds were being stratified in the policy. I plan to similarly stratify them by disease × HIV × country like the other folds.
+* **Sweeney:** in B2.1 I scored all patients at once. I will now score it on each outer test fold so it can be compared with my models fold by fold.
+* **Threshold:** I will now rank the TB patients by score and use the score that covers 90% of them. This is because the previous version used in B2.3 skipped a higher valid cutoff in 2 of 5 folds (Table B3.0b).
+
+
