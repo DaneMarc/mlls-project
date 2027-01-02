@@ -130,3 +130,26 @@ Choosing the classification cutoff targeting the WHO minimum (**90% sensitivity*
 * **Threshold:** I will now rank the TB patients by score and use the score that covers 90% of them. This is because the previous version used in B2.3 skipped a higher valid cutoff in 2 of 5 folds (Table B3.0b).
 
 
+### 9. Model families, preprocessing and grids for B3.1
+**Families.** Each tests a different assumption about the TB signal:
+* L1 logistic regression: a few informative probes with the rest set to 0.
+* L2 logistic regression: many probes that each contribute a little signal.
+* SVC (RBF): smooth non-linear differences between patients.
+* Random forest: to test thresholds and interactions between probes.
+
+I leave out LDA because its covariance matrix cannot be estimated reliably with 47323 probes and 429 patients.
+
+**Preprocessing.** StandardScaler is used for all models except random forest, which is invariant to scale. SelectKBest (`f_classif`) is used as feature selection for every model except L1. This is included as in Project A, filtering mattered more than the model family when it came to performance (Table A3.1b).
+
+**Grids.**
+* **No. of probes:** 50, 200, 1000, 5000 or all. "All" lets each model decide whether filtering helps. For random forest, I limit it to 1000 to keep the runtime manageable.
+* **L1, C = 0.01 to 10:** below C = 0.008 no probe is kept, so I start just above it.
+* **L2, C = 0.00001 to 10:** with far more probes than patients I expect to need strong regularisation (small C), so the grid goes far below the default of 1 used in B2.2.
+* **SVC, C = 0.1 to 100, gamma = 0.01 to 1 divided by the number of probes:** same rule for gamma as in A3.1, because distances between patients grow with the number of probes.
+* **Random forest:** max features `sqrt` or 1/3, leaf size 1, 2 or 5, and 200 trees. Depth is not limited because leaf size already controls overfitting.
+
+If a selected value is at the edge of a grid, I will widen it.
+
+**Scoring.** One threshold will be selected per outer fold (chosen for 90% sensitivity on the training patients) and applied to all test patients. Results will be reported overall and for each HIV group.
+
+
